@@ -1,0 +1,25 @@
+# اگر روی هاست اشتراکی/cPanel (آپاچی) میزبانی می‌کنید: این فایل را کنار index.html بگذارید
+RewriteEngine On
+# ۱) هدایت اجباری HTTP → HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# ۲) آدرس تمیز (بدون .html)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^([^.]+)$ $1.html [L]
+ErrorDocument 404 /404.html
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https:; media-src 'self' https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; upgrade-insecure-requests"
+</IfModule>
+<FilesMatch "\.(woff2|jpg|png|webp|gif|css|js)$">
+  Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+Options -Indexes
+<FilesMatch "(^\.|\.(py|md|sql|ts)$)">
+  Require all denied
+</FilesMatch>
